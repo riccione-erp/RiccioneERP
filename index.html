@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Riccione · ERP Central</title>
+<style>
+:root {
+  --gold:#C9A84C;--gold-l:#E8C96A;--gold-d:#7A6230;--gold-g:rgba(201,168,76,0.16);
+  --bk:#080808;--d:#101010;--d2:#161616;--d3:#1E1E1E;--sf:#222;--sf2:#2A2A2A;
+  --br:rgba(201,168,76,0.18);--brs:rgba(201,168,76,0.45);
+  --tx:#F0EAD6;--txd:#5A5040;--txm:#A89870;
+  --red:#D95555;--grn:#50A870;--org:#D08840;--blu:#5A8DD9;--wine:#9B3A5A;
+  --r:14px;--rl:22px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bk);color:var(--tx);min-height:100vh;overflow-x:hidden}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+#login{flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse 70% 50% at 50% -10%,rgba(201,168,76,.13) 0%,transparent 65%)}
+.lw{width:100%;max-width:420px}
+.brand{text-align:center;margin-bottom:44px}
+.brand-ring{width:72px;height:72px;border:1.5px solid var(--gold);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:16px;box-shadow:0 0 40px rgba(201,168,76,.2)}
+.brand-name{font-size:34px;font-weight:700;color:var(--gold);letter-spacing:4px;display:block}
+.brand-sub{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--txd);margin-top:5px}
+.il{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--txd);display:block;margin-bottom:9px}
+.bi{width:100%;background:var(--d3);border:1.5px solid var(--br);border-radius:var(--r);padding:15px 17px;font-size:16px;color:var(--tx);outline:none;transition:.2s}
+.bi:focus{border-color:var(--gold)}
+.ib{margin-bottom:18px}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+.rc{background:var(--d3);border:1.5px solid var(--br);border-radius:var(--rl);padding:20px 12px;text-align:center;cursor:pointer;transition:.2s;user-select:none}
+.rc:hover{border-color:var(--gold-d)}
+.rc.on{border-color:var(--gold);background:rgba(201,168,76,.09)}
+.rc .ico{font-size:30px;display:block;margin-bottom:8px}
+.rc .lbl{font-size:13px;font-weight:500;color:var(--txm)}
+.rc.on .lbl{color:var(--gold)}
+.cta{width:100%;background:var(--gold);color:var(--bk);border:none;border-radius:var(--r);padding:17px;font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:.2s}
+.cta:hover:not(:disabled){background:var(--gold-l);transform:translateY(-2px)}
+.cta:disabled{opacity:.35;cursor:not-allowed}
+#app{flex-direction:column}
+.topbar{background:var(--d2);border-bottom:1px solid var(--br);height:56px;display:flex;align-items:center;padding:0 20px;gap:14px;position:sticky;top:0;z-index:100}
+.tlogo{font-size:22px;font-weight:700;color:var(--gold);letter-spacing:3px;flex:1}
+.who{background:rgba(201,168,76,.12);border:1px solid var(--br);border-radius:100px;padding:4px 13px;font-size:12px;color:var(--gold)}
+.btn-exit{background:transparent;border:1px solid var(--br);border-radius:10px;padding:6px 12px;font-size:12px;color:var(--txd);cursor:pointer;transition:.2s}
+.btn-exit:hover{color:var(--red);border-color:rgba(217,85,85,.4)}
+.layout{display:flex;flex:1;min-height:0}
+.sidebar{width:210px;background:var(--d2);border-right:1px solid var(--br);padding:14px 10px;flex-shrink:0;overflow-y:auto}
+.ngt{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--txd);padding:8px 12px 5px}
+.nb{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:11px;cursor:pointer;font-size:13px;color:var(--txm);border:1px solid transparent;transition:.15s;user-select:none}
+.nb:hover{background:var(--d3);color:var(--tx)}
+.nb.active{background:rgba(201,168,76,.1);border-color:var(--br);color:var(--gold);font-weight:500}
+.nb[data-s="gerencia"].active{background:rgba(80,168,112,.1);border-color:rgba(80,168,112,.25);color:var(--grn)}
+.ni{width:20px;text-align:center;font-size:14px}
+.content{flex:1;padding:26px 30px;overflow-y:auto;background:var(--d)}
+.view{display:none}
+.view.active{display:block}
+.ph{margin-bottom:24px}
+.ph-title{font-size:26px;font-weight:600;line-height:1.1;color:var(--tx)}
+.ph-sub{font-size:13px;color:var(--txd);margin-top:4px}
+.card{background:var(--sf);border:1px solid var(--br);border-radius:var(--rl);padding:22px 24px;margin-bottom:16px}
+.card-hd{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:7px}
+.card-hd.blu{color:#5A8DD9}
+.card-hd.win{color:#C06080}
+.card-hd.grn{color:var(--grn)}
+.section-bar{height:3px;border-radius:100px;margin-bottom:20px;width:60px}
+.sb-cocina{background:var(--gold)}
+.sb-gerencia{background:var(--grn)}
+.fg{display:grid;gap:12px;margin-bottom:12px}
+.fg.c2{grid-template-columns:1fr 1fr}
+.fg.c3{grid-template-columns:1fr 1fr 1fr}
+.fg.c4{grid-template-columns:1fr 1fr 1fr 1fr}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--txd)}
+.f input,.f select{background:var(--d3);border:1.5px solid rgba(201,168,76,.13);border-radius:12px;padding:13px 15px;font-size:15px;color:var(--tx);outline:none;transition:.2s;width:100%}
+.f input:focus,.f select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.09)}
+.f input[type=number]{font-size:20px;font-weight:600;text-align:center;padding:14px}
+.f select option{background:var(--d3)}
+.f.blu input:focus,.f.blu select:focus{border-color:#5A8DD9;box-shadow:0 0 0 3px rgba(90,141,217,.1)}
+.f.win input:focus,.f.win select:focus{border-color:#9B3A5A;box-shadow:0 0 0 3px rgba(155,58,90,.1)}
+.rb{background:rgba(201,168,76,.08);border:1.5px solid var(--br);border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:2px}
+.rb.blu{background:rgba(90,141,217,.07);border-color:rgba(90,141,217,.3)}
+.rl2{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--txd)}
+.rv{font-size:24px;font-weight:700;color:var(--gold);line-height:1}
+.rv.blu{color:#5A8DD9}
+.ru{font-size:11px;color:var(--txd)}
+.orig-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.ob{background:var(--d3);border:2px solid var(--br);border-radius:var(--rl);padding:20px 15px;text-align:center;cursor:pointer;transition:.2s;user-select:none}
+.ob:hover{border-color:var(--gold-d)}
+.ob.on{border-color:var(--gold);background:var(--gold-g)}
+.ob .oi{font-size:30px;display:block;margin-bottom:8px}
+.ob .ol{font-size:14px;font-weight:600;color:var(--txm)}
+.ob .os{font-size:11px;color:var(--txd);margin-top:3px}
+.ob.on .ol{color:var(--gold)}
+.mv{display:flex;align-items:center;gap:12px;padding:14px;background:var(--d3);border-radius:12px;margin-top:8px}
+.mvi{text-align:center}
+.mvn{font-size:26px;font-weight:600}
+.mvl{font-size:9px;letter-spacing:1px;color:var(--txd);text-transform:uppercase}
+.mva{font-size:20px;color:var(--txd);flex:1;text-align:center}
+.btn{border:none;border-radius:12px;padding:12px 20px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+.bg{background:var(--gold);color:var(--bk)}
+.bg:hover{background:var(--gold-l);transform:translateY(-1px)}
+.bb{background:#5A8DD9;color:#fff}
+.bb:hover{background:#6A9DE9;transform:translateY(-1px)}
+.bw2{background:#9B3A5A;color:#fff}
+.bw2:hover{background:#B04A6A;transform:translateY(-1px)}
+.bgg{background:var(--grn);color:#fff}
+.bgg:hover{background:#60B880;transform:translateY(-1px)}
+.bo{background:transparent;border:1.5px solid var(--br);color:var(--txm)}
+.bo:hover{border-color:var(--gold-d);color:var(--tx)}
+.bxl{padding:16px 28px;font-size:15px;border-radius:14px;width:100%;justify-content:center}
+.btn-row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.al{border-radius:12px;padding:12px 15px;font-size:13px;display:flex;align-items:flex-start;gap:9px;margin-top:12px;line-height:1.5}
+.al.hidden{display:none}
+.aok{background:rgba(80,168,112,.12);border:1px solid rgba(80,168,112,.3);color:var(--grn)}
+.aw{background:rgba(208,136,64,.12);border:1px solid rgba(208,136,64,.3);color:var(--org)}
+.ae{background:rgba(217,85,85,.12);border:1px solid rgba(217,85,85,.3);color:var(--red)}
+.ai{background:rgba(201,168,76,.08);border:1px solid var(--br);color:var(--txm)}
+.aib{background:rgba(90,141,217,.08);border:1px solid rgba(90,141,217,.3);color:#5A8DD9}
+.divider{height:1px;background:var(--br);margin:18px 0}
+.hidden{display:none!important}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+.kpi{background:var(--sf);border:1px solid var(--br);border-radius:var(--rl);padding:18px}
+.kl{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--txd);margin-bottom:8px}
+.kv{font-size:30px;color:var(--gold);line-height:1;font-weight:700}
+.kv.blu{color:#5A8DD9}
+.kv.grn{color:var(--grn)}
+.kv.win{color:#C06080}
+.ks{font-size:11px;color:var(--txd);margin-top:4px}
+.dt{width:100%;border-collapse:collapse}
+.dt th{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--txd);padding:9px 11px;text-align:left;border-bottom:1px solid var(--br)}
+.dt td{padding:11px 11px;font-size:12px;color:var(--txm);border-bottom:1px solid rgba(201,168,76,.06)}
+.dt tr:hover td{background:rgba(201,168,76,.03)}
+.dt td.g{color:var(--gold);font-weight:600}
+.dt td.gr{color:var(--grn)}
+.dt td.re{color:var(--red)}
+.dt td.or{color:var(--org)}
+.dt td.bl{color:#5A8DD9}
+.dt td.wi{color:#C06080}
+.badge{display:inline-block;padding:3px 9px;border-radius:100px;font-size:10px;font-weight:500}
+.bok{background:rgba(80,168,112,.12);color:var(--grn);border:1px solid rgba(80,168,112,.25)}
+.bw{background:rgba(208,136,64,.12);color:var(--org);border:1px solid rgba(208,136,64,.25)}
+.be{background:rgba(217,85,85,.12);color:var(--red);border:1px solid rgba(217,85,85,.25)}
+.bbl{background:rgba(90,141,217,.12);color:#5A8DD9;border:1px solid rgba(90,141,217,.25)}
+.tabs{display:flex;gap:4px;background:var(--d3);padding:4px;border-radius:12px;width:fit-content;margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:8px 16px;border-radius:9px;font-size:12px;cursor:pointer;color:var(--txd);transition:.15s;font-weight:500}
+.tab.active{background:var(--sf2);color:var(--gold)}
+.pw{background:var(--d3);border-radius:100px;height:5px;overflow:hidden;margin-top:5px}
+.pf{height:100%;border-radius:100px;transition:width .4s ease}
+.chart{display:flex;align-items:flex-end;gap:7px;height:150px;padding-top:10px}
+.cb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cbf{width:100%;border-radius:4px 4px 0 0;min-height:4px}
+.cbl{font-size:9px;color:var(--txd);text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:65px}
+.cbv{font-size:10px;font-weight:600}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--sf2);border:1px solid var(--br);border-radius:var(--r);padding:13px 18px;font-size:13px;box-shadow:0 12px 40px rgba(0,0,0,.7);z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;max-width:300px;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.tok{border-color:rgba(80,168,112,.5);color:var(--grn)}
+.terr{border-color:rgba(217,85,85,.5);color:var(--red)}
+.tw{border-color:rgba(208,136,64,.5);color:var(--org)}
+.iw{overflow-x:auto}
+.it{width:100%;border-collapse:separate;border-spacing:0;min-width:900px}
+.it thead th{background:var(--d3);padding:9px 10px;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--txd);border-bottom:1px solid var(--br)}
+.it thead th:first-child{min-width:200px;text-align:left}
+.dh{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;font-size:8px;color:var(--txd);margin-top:3px}
+.dh span{text-align:center}
+.it tbody td{border-bottom:1px solid rgba(201,168,76,.05);padding:0}
+.it tbody td:first-child{padding:11px 13px;font-size:12px;color:var(--txm);font-weight:500;vertical-align:middle;border-right:1px solid var(--br)}
+.dc{display:grid;grid-template-columns:1fr 1fr 1fr}
+.sc{padding:9px 5px;text-align:center;font-size:12px;border-right:1px solid rgba(201,168,76,.04)}
+.sc.si{color:var(--txd)}
+.sc.inp{color:var(--grn);font-weight:600}
+.sc.cons{color:var(--org)}
+.cat-header td{background:var(--d3);color:var(--txd);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:7px 13px!important;font-weight:600;border-bottom:1px solid var(--br)!important}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--d)}
+::-webkit-scrollbar-thumb{background:var(--d3);border-radius:3px}
+/* ── TABLET ── */
+@media(min-width:769px) and (max-width:1024px){
+  .sidebar{width:175px}
+  .content{padding:18px 16px}
+  .fg.c3,.fg.c4{grid-template-columns:1fr 1fr}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+}
+/* ── MOBILE ── */
+@media(max-width:768px){
+  #app{flex-direction:column!important}
+  .layout{flex-direction:column!important;flex:1;min-height:0}
+  .sidebar{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    position:fixed!important;
+    bottom:0!important;
+    top:auto!important;
+    left:0!important;
+    right:0!important;
+    width:100vw!important;
+    height:64px!important;
+    max-height:64px!important;
+    min-height:64px!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    background:var(--d2)!important;
+    border-right:none!important;
+    border-top:2px solid var(--br)!important;
+    padding:4px 6px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    z-index:9999!important;
+    gap:2px!important;
+    -webkit-overflow-scrolling:touch!important;
+    scrollbar-width:none!important;
+    box-sizing:border-box!important;
+  }
+  .sidebar::-webkit-scrollbar{display:none!important}
+  .ngt{display:none!important}
+  .nb{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-width:60px!important;
+    max-width:82px!important;
+    height:56px!important;
+    flex-shrink:0!important;
+    padding:4px 7px!important;
+    border-radius:10px!important;
+    border:1px solid transparent!important;
+    font-size:9px!important;
+    color:var(--txm)!important;
+    text-align:center!important;
+    line-height:1.2!important;
+    gap:2px!important;
+    cursor:pointer!important;
+    white-space:nowrap!important;
+    background:transparent!important;
+  }
+  .nb .ni{
+    font-size:20px!important;
+    width:auto!important;
+    display:block!important;
+  }
+  .nb-lbl{
+    display:block!important;
+    font-size:8.5px!important;
+    max-width:76px!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+  }
+  .nb.active{background:rgba(201,168,76,.15)!important;border-color:var(--br)!important;color:var(--gold)!important;font-weight:600!important}
+  .nb[data-s="gerencia"].active{background:rgba(80,168,112,.15)!important;border-color:rgba(80,168,112,.3)!important;color:var(--grn)!important}
+  .content{
+    flex:1!important;
+    padding:14px 12px 76px!important;
+    overflow-y:auto!important;
+    width:100%!important;
+  }
+  .topbar{height:50px!important;padding:0 12px!important;gap:8px!important}
+  .tlogo{font-size:17px!important;letter-spacing:2px!important}
+  .who{font-size:10px!important;padding:3px 8px!important}
+  .btn-exit{padding:5px 9px!important;font-size:11px!important}
+  .fg.c2,.fg.c3,.fg.c4{grid-template-columns:1fr!important}
+  .kpi-grid{grid-template-columns:1fr 1fr!important}
+  .orig-grid{grid-template-columns:1fr 1fr!important}
+  .card{padding:15px 13px!important}
+  .ph-title{font-size:20px!important}
+  .iw{overflow-x:auto!important;-webkit-overflow-scrolling:touch!important}
+  .dt{display:block!important;overflow-x:auto!important}
+  #pr-list > div{grid-template-columns:1fr 120px!important;gap:8px!important}
+  #pr-list > div > div:nth-child(2){display:none!important}
+  #cc-list > div{grid-template-columns:1fr 90px 70px!important;gap:6px!important}
+  #bc-list > div{min-width:500px!important}
+  #vc-list > div{min-width:420px!important}
+  #v-ger-dash > div:nth-child(3){grid-template-columns:1fr!important}
+  .toast{bottom:72px!important;left:10px!important;right:10px!important;max-width:none!important}
+  .bxl{width:100%!important;justify-content:center!important}
+  .btn-row{flex-direction:column!important}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="screen active">
+  <div class="lw">
+    <div class="brand">
+      <div class="brand-ring">🍽</div>
+      <span class="brand-name">RICCIONE</span>
+      <span class="brand-sub">Sistema Central · ERP</span>
+    </div>
+    <div class="ib">
+      <label class="il">Nombre</label>
+      <input class="bi" id="ln" type="text" placeholder="¿Quién eres?" autocomplete="off" oninput="chkL()">
+    </div>
+    <button class="cta" id="lbtn" onclick="login()" disabled>Entrar al Sistema</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="screen">
+  <div class="topbar">
+    <div class="tlogo">RICCIONE</div>
+    <div class="who" id="who"></div>
+    <button class="btn-exit" onclick="logout()">Salir</button>
+  </div>
+  <div class="layout">
+    <nav class="sidebar" id="sb"></nav>
+    <main class="content">
+
+      <!-- COCINA · INGRESO -->
+      <div class="view" id="v-coc-ingreso">
+        <div class="section-bar sb-cocina"></div>
+        <div class="ph"><div class="ph-title">Ingreso de Insumos</div><div class="ph-sub">Registra el ingreso · menos de 10 segundos</div></div>
+        <div class="card">
+          <div class="card-hd">① Datos básicos</div>
+          <div class="fg c3">
+            <div class="f"><label>Fecha</label><input type="date" id="ci-fecha"></div>
+            <div class="f"><label>Insumo</label>
+            <select id="ci-ins" onchange="chkBodegaStock()">
+  <option value="">— Elegir —</option>
+  <optgroup label="Proteínas Mar">
+    <option>ATUN</option><option>PULPO</option><option>SALMON</option>
+    <option>MERLUZA</option><option>OSTIONES</option><option>CAMARON</option>
+    <option>CENTOLLA</option><option>LANGOSTINO</option><option>CALAMAR</option>
+  </optgroup>
+  <optgroup label="Carnes">
+    <option>FILETE</option><option>FLAT IRON</option><option>ENTRAÑA</option>
+    <option>VACUNO (GENERAL)</option><option>SOBRECOSTILLA</option>
+    <option>OSOBUCO</option><option>PATO</option><option>POLLO</option>
+    <option>ESCALOPA</option><option>PIERNA CORDERO</option>
+  </optgroup>
+  <optgroup label="Verduras/Otros">
+    <option>ALCACHOFA</option>
+  </optgroup>
+</select>
+            </div>
+            <div class="f"><label>Proveedor</label><input type="text" id="ci-prov" placeholder="Ej: La Flor" style="font-size:15px;text-align:left;padding:13px 15px"></div>
+          </div>
+          <label class="il" style="margin-bottom:10px;display:block">② ¿De dónde viene?</label>
+          <div class="orig-grid">
+            <div class="ob" id="ob-prov" onclick="setOrig('prov')"><span class="oi">🚚</span><span class="ol">Desde Proveedor</span><span class="os">Llegó hoy</span></div>
+            <div class="ob" id="ob-bod" onclick="setOrig('bod')"><span class="oi">🏪</span><span class="ol">Desde Bodega</span><span class="os" id="ob-bod-stock">Ver stock →</span></div>
+          </div>
+          <div id="blq-prov" class="hidden">
+            <div class="card-hd" style="margin-top:4px">③ Cantidad recibida</div>
+            <div class="al ai" style="margin-bottom:14px">📦 Todo lo que llega del proveedor entra primero a <strong>Bodega</strong>. Cuando se necesite para cocinar, se retira desde la pestaña <strong>Desde Bodega</strong>.</div>
+            <div class="fg c2">
+              <div class="f"><label>KG Ingresados a Bodega</label><input type="number" id="cp-bod" min="0" step=".1" placeholder="0.0" oninput="calcCocProv()"></div>
+              <div class="f"><label>✅ Quedará en Bodega</label><div class="rb" style="border-color:var(--gold)"><span class="rl2">Stock proyectado</span><span class="rv" id="cp-resultante" style="font-size:30px">—</span><span class="ru">kg</span></div></div>
+            </div>
+          </div>
+          <div id="blq-bod" class="hidden">
+            <div class="al aib" id="bod-info" style="margin-bottom:14px">📦 Stock en bodega: <strong id="bod-kgd">—</strong> kg disponibles</div>
+
+            <div class="fg c2">
+              <div class="f"><label>KG desde Bodega → Producción</label><input type="number" id="cb-prod" min="0" step=".1" placeholder="0.0" oninput="calcCocBod()"></div>
+              <div class="f"><label>Merma (KG)</label><input type="number" id="cb-mer" min="0" step=".1" placeholder="0.0" oninput="calcCocBod()"></div>
+            </div>
+            <div class="fg c2">
+              <div class="f"><label>✅ KG Limpio Final</label><div class="rb" style="border-color:var(--gold)"><span class="rl2">Para producción</span><span class="rv" id="cb-limp" style="font-size:30px">—</span><span class="ru" id="cb-pct"></span></div></div>
+              <div class="f"><label>Stock bodega tras retiro</label><div class="rb"><span class="rl2">Quedará</span><span class="rv" id="cb-rest">—</span><span class="ru">kg</span></div></div>
+            </div>
+          </div>
+          <div id="ci-al" class="al hidden"></div>
+          <div id="blq-save" class="hidden">
+            <div class="divider"></div>
+            <button class="btn bg bxl" onclick="guardarCocIngreso()">💾 &nbsp;Guardar Ingreso</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd">📋 Registros de hoy</div>
+          <table class="dt"><thead><tr><th>Insumo</th><th>Origen</th><th>KG Prod.</th><th>Merma</th><th>KG Limpio</th><th>% Merma</th><th>Estado</th></tr></thead>
+          <tbody id="ci-log"><tr><td colspan="7" style="text-align:center;color:var(--txd);padding:20px">Sin registros</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <!-- COCINA · PRODUCCIÓN -->
+      <div class="view" id="v-coc-prod">
+        <div class="section-bar sb-cocina"></div>
+        <div class="ph"><div class="ph-title">Producción</div><div class="ph-sub">Registra porciones producidas con gramaje por porción</div></div>
+        <div class="card">
+          <div class="card-hd">⚙️ Configurar</div>
+          <div class="fg c3">
+            <div class="f"><label>Fecha</label><input type="date" id="pr-f"></div>
+            <div class="f"><label>Insumo base</label>
+      <select id="pr-ins" onchange="loadProd()">
+  <option value="">— Elegir —</option>
+  <optgroup label="Proteínas Mar">
+    <option>ATUN</option><option>PULPO</option><option>SALMON</option>
+    <option>MERLUZA</option><option>OSTIONES</option><option>CAMARON</option>
+    <option>CENTOLLA</option><option>LANGOSTINO</option><option>CALAMAR</option>
+  </optgroup>
+  <optgroup label="Carnes">
+    <option>FILETE</option><option>FLAT IRON</option><option>ENTRAÑA</option>
+    <option>VACUNO (GENERAL)</option><option>SOBRECOSTILLA</option>
+    <option>OSOBUCO</option><option>PATO</option><option>POLLO</option>
+    <option>ESCALOPA</option><option>PIERNA CORDERO</option>
+  </optgroup>
+  <optgroup label="Verduras/Otros">
+    <option>ALCACHOFA</option>
+  </optgroup>
+</select>
+            </div>
+            <div class="f"><label>KG Limpio disponible</label><div class="rb"><span class="rl2">Calculado</span><span class="rv" id="pr-disp">—</span><span class="ru">kg</span></div></div>
+          </div>
+          <div id="pr-nostock" class="al aw hidden">⚠️ Sin insumo limpio en esta fecha. Registra el ingreso primero.</div>
+        </div>
+        <div class="card">
+          <div class="card-hd">🍽 Porciones a producir</div>
+          <div id="pr-list" style="font-size:12px;color:var(--txd);padding:10px 0">Selecciona un insumo para ver las preparaciones</div>
+          <div class="divider"></div>
+          <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+            <div><div style="font-size:9px;letter-spacing:2px;color:var(--txd);margin-bottom:3px">TOTAL USADO</div>
+              <div style="font-size:28px;font-weight:700;color:var(--gold)" id="pr-tot">0.000 kg</div></div>
+            <div style="flex:1;min-width:180px">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--txd);margin-bottom:3px"><span>Utilizado</span><span id="pr-pct">0%</span></div>
+              <div class="pw"><div class="pf" id="pr-prog" style="width:0%;background:var(--gold)"></div></div>
+              <div style="font-size:11px;margin-top:5px" id="pr-diff"></div>
+            </div>
+          </div>
+          <div id="pr-al" class="al hidden" style="margin-top:12px"></div>
+          <div class="btn-row"><button class="btn bg bxl" onclick="guardarProd()">💾 &nbsp;Guardar Producción</button></div>
+        </div>
+      </div>
+
+      <!-- COCINA · CONTEO (con separación Cocina/Bodega desde dispositivos distintos) -->
+      <div class="view" id="v-coc-conteo">
+        <div class="section-bar sb-cocina"></div>
+        <div class="ph"><div class="ph-title">Conteo Final · Cocina</div><div class="ph-sub">Stock real al cierre de turno</div></div>
+
+        <!-- Selector de ubicación: dónde vas a contar hoy -->
+        <div class="card" id="cc-ubic-card">
+          <div class="card-hd">📍 ¿Dónde vas a contar hoy?</div>
+          <div class="orig-grid">
+            <div class="ob" id="cc-ob-cocina" onclick="setUbicConteo('cocina')"><span class="oi">👨‍🍳</span><span class="ol">Cocina</span><span class="os">Stock en cocina</span></div>
+            <div class="ob" id="cc-ob-bodega" onclick="setUbicConteo('bodega')"><span class="oi">🏪</span><span class="ol">Bodega</span><span class="os">Stock en bodega</span></div>
+          </div>
+        </div>
+
+        <div class="card hidden" id="cc-fecha-card">
+          <div class="fg c2">
+            <div class="f"><label>Fecha</label><input type="date" id="cc-fecha"></div>
+            <div style="display:flex;align-items:flex-end"><button class="btn bg" style="width:100%" onclick="loadCocConteo()">Cargar preparaciones →</button></div>
+          </div>
+        </div>
+        <div class="card hidden" id="cc-tabla-card">
+          <div class="card-hd" id="cc-tabla-hd">🗂 Stock por preparación</div>
+          <div id="cc-grid-header" style="display:grid;grid-template-columns:1fr 120px 90px;gap:8px;padding-bottom:9px;border-bottom:1px solid var(--br);margin-bottom:4px">
+            <div style="font-size:9px;letter-spacing:2px;color:var(--txd)">PREPARACIÓN</div>
+            <div style="font-size:9px;letter-spacing:2px;color:var(--txd);text-align:center" id="cc-col-label">CANTIDAD</div>
+            <div style="font-size:9px;letter-spacing:2px;color:var(--txd);text-align:center">ESTADO</div>
+          </div>
+          <div id="cc-list"></div>
+          <div class="btn-row" style="margin-top:18px"><button class="btn bg bxl" onclick="guardarCocConteoParcial()">💾 &nbsp;Guardar mi parte del Conteo</button></div>
+          <div id="cc-al" class="al hidden" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwG9Tlnd3v0-VsCMqQ_GfxRDfwHY_X2Vef97DKewXyw_d5yTn_lrOLripHwBPU7hesj/exec';
+
+const PREPS = {
+  ATUN:[{n:'PORCION TARTAR DE ATUN 130G',g:130,desc:'Tartar de atún'},{n:'PORCION TAPA TARTAR ATUN 40G',g:40,desc:'Tapa tartar atún'},{n:'PORCION ATUN 120G',g:120,desc:'Il Tonno / Insalata Riccione'}],
+  PULPO:[{n:'PORCION PULPO BRASEADO 250G',g:250,desc:'Principal'},{n:'PORCION CARPACCIO PULPO 100G',g:100,desc:'Entrada'},{n:'PORCION TAPA CARPACCIO PULPO 44G',g:44,desc:'Tapa'}],
+  SALMON:[{n:'PORCION SALMON 250G',g:250,desc:'Salmone agrumato / Risotti di Salmone'},{n:'PORCION RELLENO SALMON 1 PORCION = 150G',g:150,desc:'Tortellini di Salmone'}],
+  MERLUZA:[{n:'PORCION MERLUZA 250G',g:250,desc:'Principal'}],
+  OSTIONES:[{n:'OSTIONES 1 PORCION = 6 OSTIONES',g:0,desc:'Ostiones a la parmesana (plato)',unidad:'unidad'},{n:'OSTIONES 1 PORCION = 2 OSTIONES',g:0,desc:'Tapa ostiones parmesana',unidad:'unidad'},{n:'DI MARE 1 PORCION = 4CAM + 4CAL+4OSTI',g:0,desc:'Frutti di Mare / Risotti di Mare',unidad:'unidad'}],
+  CAMARON:[{n:'GAMBERETTI 1 PORCION = 5 GAMBERETTI',g:0,desc:'Gamberetti Di Riccione - 5 con cabeza',unidad:'unidad'},{n:'CAMARON CON CABEZA 1 PORCION = 2 UNID',g:0,desc:'Gamberetti rose / Pesto e Gamberetti / Frutti di Mare',unidad:'unidad'},{n:'CAMARON SIN CABEZA 1 PORCION = 6 UNIDADES',g:0,desc:'Gamberetti rose / Pesto e Gamberetti / La Gamberetti',unidad:'unidad'}],
+  CENTOLLA:[{n:'PORCION RELLENO DE CENTOLLA 1 UNIDAD = 144G',g:144,desc:'Agnolotti di Granchio'}],
+  'FLAT IRON':[{n:'PORCION FLAT IRON 250G',g:250,desc:'Flat Iron e Pappardelle'}],
+  FILETE:[{n:'PORCION FILETE 250G',g:250,desc:'Filetto / Risotti Oporto'}],
+  ENTRAÑA:[{n:'PORCION ENTRAÑA 150G',g:150,desc:'Risotti di Manzo'}],
+  'VACUNO (GENERAL)':[{n:'PORCION TARTAR DE VACUNO 130G',g:130,desc:'Tartar de vacuno'},{n:'PORCION TAPA TARTAR DE VACUNO 40G',g:40,desc:'Tapa tartar de vacuno'},{n:'PORCION CARPACCIO DE VACUNO 100G',g:100,desc:'Carpaccio de vacuno'},{n:'PORCION TAPA CARPACCIO DE VACUNO 40G',g:40,desc:'Tapa carpaccio de vacuno'},{n:'PORCION VITELLO TONATO 180G',g:180,desc:'Vitello Tonnato / Insalatta Riccione'},{n:'PORCION TAPA VITELLO TONATO 40G',g:40,desc:'Tapa Vitello Tonnato'},{n:'PORCION BRUSCHETA ROAST BEEF',g:50,desc:'Bruscheta roast beef'},{n:'PORCION GIRANDOLA 1 UNIDAD',g:100,desc:'Girandola'}],
+  SOBRECOSTILLA:[{n:'PORCION RELLENO SOBRECOSTILLA Y CEBOLLA 1 UNIDAD = 150G',g:150,desc:'Agnolotti di Plateada'}],
+  OSOBUCO:[{n:'PORCION OSOBUCO 350G',g:350,desc:'Il Lombardo'}],
+  PATO:[{n:'CANELON DE PATO 1 PORCION = 4 CANELONES',g:300,desc:'1 porción = 4 canelones'}],
+  POLLO:[{n:'PORCION POLLO CESAR 200G',g:200,desc:'César / Pollo a la plancha'}],
+  ESCALOPA:[{n:'PORCION ESCALOPA 1 PORCION = 170 g',g:170,desc:'Cotolette milanesa / pizza / 4 quesos / prosciutto / Milanesa con pure'}],
+  'PIERNA CORDERO':[{n:'PORCION RELLENO CORDERO 1 UNIDAD',g:120,desc:'Sorrentino di Agnello'}],
+  ALCACHOFA:[{n:'PORCION RELLENO ALCACHOFA 1 UNIDAD',g:1,desc:'Tortellini di carciofi'}],
+};
+
+const ALL_PREPS_FLAT = Object.values(PREPS).flat().map(p=>p.n);
+
+const DB={cocIngresos:[],cocProd:[],cocConteo:[],
+  bodega:{ATUN:{kg:92},PULPO:{kg:5},SALMÓN:{kg:15},FILETE:{kg:10},'FLAT IRON':{kg:0},MERLUZA:{kg:8}}};
+
+const VENTAS_COC=[{p:'Flat iron e pappardelle',u:111,v:1652512},{p:'Tres tapas',u:108,v:1363271},{p:'Tartar de atún',u:90,v:1005490},{p:'Agnolotti di plateada',u:115,v:1342349},{p:'Pulpo Braseado',u:16,v:270876},{p:'Ostiones parmesana',u:57,v:696873}];
+
+let USER='',ROLE='',selR='cocina';
+const MENUS={
+  cocina:[{id:'coc-ingreso',ico:'📦',lbl:'Ingreso',s:'cocina'},{id:'coc-prod',ico:'🧑‍🍳',lbl:'Producción',s:'cocina'},{id:'coc-conteo',ico:'📋',lbl:'Conteo',s:'cocina'}],
+};
+
+function pickR(el){document.querySelectorAll('.rc').forEach(c=>c.classList.remove('on'));el.classList.add('on');selR=el.dataset.r;chkL();}
+function chkL(){document.getElementById('lbtn').disabled=!(document.getElementById('ln').value.trim());}
+
+function login(){
+  USER=document.getElementById('ln').value.trim();ROLE=selR;
+  document.getElementById('login').classList.remove('active');
+  document.getElementById('app').classList.add('active');
+  document.getElementById('who').textContent='👨‍🍳'+' '+USER;
+  buildSB(ROLE);setToday();
+  nav(MENUS[ROLE][0].id);
+}
+function logout(){document.getElementById('app').classList.remove('active');document.getElementById('login').classList.add('active');document.querySelectorAll('.rc').forEach(c=>c.classList.remove('on'));document.getElementById('ln').value='';document.getElementById('lbtn').disabled=true;selR='cocina';}
+
+function buildSB(s){
+  const items=MENUS[s]||[];
+  document.getElementById('sb').innerHTML='<div class="ngt">'+'👨‍🍳 Cocina'+'</div>'+
+    items.map(m=>`<div class="nb" id="nb-${m.id}" data-s="${m.s}" onclick="nav('${m.id}')"><span class="ni">${m.ico}</span><span class="nb-lbl">${m.lbl}</span></div>`).join('');
+}
+
+function nav(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(n=>n.classList.remove('active'));
+  const ve=document.getElementById('v-'+id),nb=document.getElementById('nb-'+id);
+  if(ve)ve.classList.add('active');if(nb)nb.classList.add('active');
+  try{if(window.innerWidth<=900){const c=document.querySelector('.content');if(c)c.scrollTop=0;}}catch(e){}
+}
+
+function setToday(){const t=new Date().toISOString().split('T')[0];['ci-fecha','pr-f','cc-fecha'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=t;});}
+function toast(msg,type='tok'){const t=document.getElementById('toast');t.textContent=({tok:'✅',terr:'❌',tw:'⚠️'}[type]||'')+' '+msg;t.className='toast show '+type;setTimeout(()=>t.classList.remove('show'),3000);}
+function fKg(v,d=2){return(v||0).toFixed(d)}
+function fPct(v){return((v||0)*100).toFixed(1)+'%'}
+function fM(v){return'$'+(Math.round(v)||0).toLocaleString('es-CL')}
+function setAl(id,msg,cls){const el=document.getElementById(id);if(!el)return;if(!msg){el.classList.add('hidden');return;}el.className='al '+cls;el.textContent=msg;}
+
+let origCoc='';
+function setOrig(o){origCoc=o;document.getElementById('ob-prov').classList.toggle('on',o==='prov');document.getElementById('ob-bod').classList.toggle('on',o==='bod');document.getElementById('blq-prov').classList.toggle('hidden',o!=='prov');document.getElementById('blq-bod').classList.toggle('hidden',o!=='bod');document.getElementById('blq-save').classList.remove('hidden');setAl('ci-al',null);}
+function chkBodegaStock(){const ins=document.getElementById('ci-ins').value;const s=ins&&DB.bodega[ins]?DB.bodega[ins].kg:0;document.getElementById('ob-bod-stock').textContent=`Stock: ${s.toFixed(1)} kg`;document.getElementById('bod-kgd').textContent=s.toFixed(2);}
+function calcCocProv(){
+  const ins=document.getElementById('ci-ins').value;
+  const stActual=ins&&DB.bodega[ins]?DB.bodega[ins].kg:0;
+  const bod=parseFloat(document.getElementById('cp-bod').value)||0;
+  const resultante=stActual+bod;
+  document.getElementById('cp-resultante').textContent=fKg(resultante);
+  if(bod>0)setAl('ci-al',`✅ ${fKg(bod)} kg listos para sumar a Bodega`,'aok');else setAl('ci-al',null);
+}
+function calcCocBod(){
+  const ins=document.getElementById('ci-ins').value;const st=ins&&DB.bodega[ins]?DB.bodega[ins].kg:0;
+  const prod=parseFloat(document.getElementById('cb-prod').value)||0;const mer=parseFloat(document.getElementById('cb-mer').value)||0;
+  const limp=Math.max(0,prod-mer),rest=Math.max(0,st-prod),pct=prod>0?mer/prod:0;
+  document.getElementById('cb-limp').textContent=fKg(limp);document.getElementById('cb-pct').textContent=prod>0?`Merma: ${fPct(pct)}`:'';document.getElementById('cb-rest').textContent=fKg(rest);
+  if(prod>st+0.001)setAl('ci-al',`❌ Stock insuficiente. Disponible: ${fKg(st)} kg`,'ae');else if(limp>0)setAl('ci-al',`✅ ${fKg(limp)} kg listos para producción`,'aok');
+}
+function guardarCocIngreso(){
+  const fecha=document.getElementById('ci-fecha').value;const ins=document.getElementById('ci-ins').value;
+  if(!fecha||!ins){toast('Completa fecha e insumo','terr');return;}if(!origCoc){toast('Elige el origen','terr');return;}
+  const origenActual=origCoc;
+  let kgProd,mer,limp,bod=0,kgDeBodega=0;
+  if(origenActual==='prov'){
+    bod=parseFloat(document.getElementById('cp-bod').value)||0;
+    mer=0;kgProd=0;limp=0;
+    if(bod<=0){toast('Ingresa los KG ingresados a bodega','terr');return;}
+    if(!DB.bodega[ins])DB.bodega[ins]={kg:0};DB.bodega[ins].kg+=bod;
+  } else {
+    kgDeBodega=parseFloat(document.getElementById('cb-prod').value)||0;mer=parseFloat(document.getElementById('cb-mer').value)||0;kgProd=kgDeBodega;limp=Math.max(0,kgProd-mer);
+    if(kgProd<=0){toast('Ingresa los KG desde bodega','terr');return;}
+    if(DB.bodega[ins])DB.bodega[ins].kg=Math.max(0,DB.bodega[ins].kg-kgProd);
+  }
+  const pct=kgProd>0?mer/kgProd:0;
+  DB.cocIngresos.push({fecha,ins,origen:origenActual,kgProd:origenActual==='prov'?bod:kgProd,mer,limp,pct});renderCocLog();
+  origCoc='';['ob-prov','ob-bod'].forEach(id=>document.getElementById(id).classList.remove('on'));['blq-prov','blq-bod','blq-save'].forEach(id=>document.getElementById(id).classList.add('hidden'));['cp-bod','cb-prod','cb-mer'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('ci-ins').value='';setAl('ci-al',null);
+  callScript('guardarCocIngreso',{fecha,insumo:ins,origen:origenActual==='prov'?'proveedor':'bodega',kgTotal:origenActual==='prov'?bod:kgDeBodega,kgBodega:origenActual==='prov'?bod:0,kgDeBodega:origenActual==='bod'?kgDeBodega:0,merma:mer,kgLimpio:limp,proveedor:document.getElementById('ci-prov')?.value||'',usuario:USER});
+  toast(origenActual==='prov'?`${ins} · ${fKg(bod)} kg ingresados a bodega`:`${ins} · ${fKg(limp)} kg limpios para producción`,'tok');
+}
+function renderCocLog(){
+  const f=document.getElementById('ci-fecha').value||new Date().toISOString().split('T')[0];
+  const rows=DB.cocIngresos.filter(r=>r.fecha===f);const tb=document.getElementById('ci-log');
+  if(!rows.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--txd);padding:18px">Sin registros</td></tr>';return;}
+  tb.innerHTML=rows.map(r=>`<tr><td class="g">${r.ins}</td><td>${r.origen==='prov'?'🚚 Proveedor':'🏪 Bodega'}</td><td>${fKg(r.kgProd)}</td><td class="${r.pct>0.3?'re':'or'}">${fKg(r.mer)}</td><td class="gr">${fKg(r.limp)}</td><td class="${r.pct>0.3?'re':r.pct>0.15?'or':'gr'}">${fPct(r.pct)}</td><td><span class="badge ${r.pct>0.3?'be':'bok'}">${r.pct>0.3?'⚠️ Alta':'✔️ OK'}</span></td></tr>`).join('');
+}
+
+function loadProd(){
+  const ins=document.getElementById('pr-ins').value;const f=document.getElementById('pr-f').value;if(!ins)return;
+  const disp=DB.cocIngresos.filter(r=>r.ins===ins&&r.fecha===f).reduce((s,r)=>s+r.limp,0);
+  document.getElementById('pr-disp').textContent=fKg(disp,3);document.getElementById('pr-nostock').classList.toggle('hidden',disp>0||disp===0);
+  const preps=PREPS[ins]||[];
+  if(!preps.length){document.getElementById('pr-list').innerHTML='<div style="color:var(--txd);font-size:13px;padding:10px 0">Sin porciones definidas para este insumo.</div>';return;}
+  document.getElementById('pr-list').innerHTML=preps.map((p,i)=>`
+    <div style="display:grid;grid-template-columns:1fr 100px 140px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(201,168,76,.05);">
+      <div><div style="font-size:13px;color:var(--txm);font-weight:500">${p.n}</div><div style="font-size:11px;color:var(--txd);margin-top:2px">${p.desc}</div></div>
+      <div style="background:var(--d3);border-radius:8px;padding:5px 9px;text-align:center">
+        <div style="font-size:9px;color:var(--txd);text-transform:uppercase;letter-spacing:1px">${p.unidad==='unidad'?'UNIDAD':p.unidad==='compuesto'?'COMPUESTO':'GRAMAJE'}</div>
+        <div style="font-size:13px;font-weight:700;color:var(--gold)">${p.unidad==='unidad'?p.n.match(/\d+/)?p.n.match(/\d+/)[0]+' u':'—':p.unidad==='compuesto'?'4+4+4 u':p.g+'g'}</div>
+      </div>
+      <input type="number" id="pq-${i}" min="0" placeholder="0 porciones" style="background:var(--d3);border:1.5px solid rgba(201,168,76,.13);border-radius:11px;padding:10px;font-size:18px;font-weight:700;color:var(--tx);text-align:center;outline:none;width:100%" oninput="calcProdTot(${disp})">
+    </div>`).join('');
+  calcProdTot(disp);
+}
+function calcProdTot(disp){
+  const ins=document.getElementById('pr-ins').value;const preps=PREPS[ins]||[];let tot=0;
+  preps.forEach((_,i)=>{const qty=parseInt(document.getElementById('pq-'+i)?.value)||0;if(preps[i].unidad!=='unidad'&&preps[i].unidad!=='compuesto')tot+=(qty*preps[i].g)/1000;});
+  document.getElementById('pr-tot').textContent=fKg(tot,3)+' kg';
+  if(disp>0){const pct=Math.min(100,(tot/disp)*100),diff=disp-tot;const bar=document.getElementById('pr-prog');bar.style.width=pct+'%';bar.style.background=pct>100?'var(--red)':pct>90?'var(--grn)':'var(--gold)';document.getElementById('pr-pct').textContent=pct.toFixed(1)+'%';document.getElementById('pr-diff').textContent=diff<-0.01?`❌ Excede por ${fKg(-diff,3)} kg`:Math.abs(diff)<0.05?'✅ Cuadra exacto':`⚠️ Quedan ${fKg(diff,3)} kg`;document.getElementById('pr-diff').style.color=diff<-0.01?'var(--red)':Math.abs(diff)<0.05?'var(--grn)':'var(--org)';const a=document.getElementById('pr-al');if(tot>disp+0.01){a.className='al ae';a.textContent=`❌ Excedes el disponible por ${fKg(tot-disp,3)} kg`;}else a.classList.add('hidden');}
+}
+function guardarProd(){
+  const f=document.getElementById('pr-f').value,ins=document.getElementById('pr-ins').value;
+  if(!f||!ins){toast('Completa fecha e insumo','terr');return;}
+  const preps=PREPS[ins]||[],porciones=[];
+  preps.forEach((p,i)=>{const qty=parseInt(document.getElementById('pq-'+i)?.value)||0;if(qty>0){DB.cocProd.push({f,ins,porcion:p.n,g:p.g,qty,kg:(qty*p.g)/1000});porciones.push({porcion:p.n,g:p.g,qty});}});
+  if(!porciones.length){toast('Ingresa al menos una porción','terr');return;}
+  callScript('guardarCocProd',{fecha:f,insumoBase:ins,porciones:porciones.map(p=>({porcion:p.porcion,gramaje:p.g,cantidad:p.qty})),usuario:USER});
+  document.getElementById('pr-ins').value='';document.getElementById('pr-list').innerHTML='<div style="color:var(--txd);font-size:13px;padding:10px 0">Selecciona un insumo para ver las preparaciones</div>';
+  toast(`${porciones.length} preparaciones guardadas`,'tok');
+}
+
+// ── COCINA · CONTEO (separado por ubicación, dispositivos distintos) ────────
+let ubicConteo = ''; // 'cocina' | 'bodega' — elegido al entrar a la pantalla
+
+function setUbicConteo(u){
+  ubicConteo = u;
+  document.getElementById('cc-ob-cocina').classList.toggle('on', u==='cocina');
+  document.getElementById('cc-ob-bodega').classList.toggle('on', u==='bodega');
+  document.getElementById('cc-fecha-card').classList.remove('hidden');
+  document.getElementById('cc-tabla-card').classList.add('hidden');
+  document.getElementById('cc-col-label').textContent = u==='cocina' ? 'COCINA' : 'BODEGA';
+  document.getElementById('cc-tabla-hd').textContent = u==='cocina'
+    ? '🗂 Stock por preparación · Contando en COCINA'
+    : '🗂 Stock por preparación · Contando en BODEGA';
+  setAl('cc-al', null);
+}
+
+function loadCocConteo(){
+  if(!ubicConteo){toast('Elige primero dónde vas a contar','terr');return;}
+  const f=document.getElementById('cc-fecha').value;if(!f){toast('Selecciona fecha','terr');return;}
+  document.getElementById('cc-list').innerHTML=ALL_PREPS_FLAT.map((p,i)=>`
+    <div style="display:grid;grid-template-columns:1fr 120px 90px;gap:7px;padding:7px 0;border-bottom:1px solid rgba(201,168,76,.05);align-items:center">
+      <div style="font-size:12px;color:var(--txm)">${p}</div>
+      <input type="number" id="ccu-${i}" min="0" placeholder="0" style="background:var(--d3);border:1px solid rgba(201,168,76,.13);border-radius:10px;padding:9px;font-size:17px;font-weight:600;color:var(--tx);text-align:center;outline:none;width:100%">
+      <div style="font-size:10px;color:var(--txd);text-align:center">pendiente</div>
+    </div>`).join('');
+  document.getElementById('cc-tabla-card').classList.remove('hidden');
+}
+
+function guardarCocConteoParcial(){
+  if(!ubicConteo){toast('Elige primero dónde vas a contar','terr');return;}
+  const f=document.getElementById('cc-fecha').value;if(!f){toast('Selecciona fecha','terr');return;}
+  const conteos=[];
+  ALL_PREPS_FLAT.forEach((p,i)=>{
+    const c=parseInt(document.getElementById('ccu-'+i)?.value)||0;
+    if(c>0)conteos.push({ingrediente:p,cantidad:c});
+  });
+  if(!conteos.length){toast('Ingresa al menos una cantidad','terr');return;}
+  callScript('guardarConteoParcial',{fecha:f, ubicacion:ubicConteo, conteos, usuario:USER});
+  setAl('cc-al',`✅ Tu parte (${ubicConteo === 'cocina' ? 'Cocina' : 'Bodega'}) fue enviada · ${conteos.length} preparaciones. El sistema combinará esto con la otra ubicación automáticamente.`,'aok');
+  toast(`Conteo ${ubicConteo} enviado · ${conteos.length} preparaciones`,'tok');
+}
+
+async function callScript(action,data){
+  if(!SCRIPT_URL||SCRIPT_URL.includes('TU_URL')){console.log('[DEMO]',action,data);return{ok:true};}
+  try{const url=SCRIPT_URL+'?action='+encodeURIComponent(action)+'&data='+encodeURIComponent(JSON.stringify(data||{}));const r=await fetch(url);return await r.json();}
+  catch(e){console.error(e);return{error:e.message};}
+}
+const style=document.createElement('style');style.textContent='@keyframes spin{to{transform:rotate(360deg)}}';document.head.appendChild(style);
+</script>
+</body>
+</html>
